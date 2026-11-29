@@ -5,8 +5,9 @@ if(!defined("_LOGOUTCHECK")) exit( );
 	$sessionuploadprogress = ini_get('session.upload_progress.enabled');
 	if ($sessionuploadprogress == false) {
 		session_name('eFiction3Mod');
+		session_start( );
 	}
-	session_start( );
+	else session_start( );
 	if (session_status() === PHP_SESSION_ACTIVE) {
 		foreach ($_SESSION as $VarName => $Value)  { 
 			if(substr($VarName, 0, strlen($sitekey)) == $sitekey) {
