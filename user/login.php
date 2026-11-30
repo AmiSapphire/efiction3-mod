@@ -110,6 +110,7 @@
 				else session_start();
 			}
 			if (session_status() === PHP_SESSION_ACTIVE) {
+				$_SESSION[SITEKEY."_skin"] = $siteskin;
 				session_regenerate_id(true);
 			}
 			$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
@@ -166,6 +167,7 @@
 				else session_start();
 			}
 			if (session_status() === PHP_SESSION_ACTIVE) {
+				$_SESSION[SITEKEY."_skin"] = $siteskin;
 				session_regenerate_id(true);
 			}
 			$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
