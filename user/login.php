@@ -110,14 +110,14 @@
 				else session_start();
 			}
 			if (session_status() === PHP_SESSION_ACTIVE) {
-				$_SESSION[SITEKEY."_skin"] = $siteskin;
 				session_regenerate_id(true);
-			}
-			$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
-			$_SESSION[$sitekey."_salt"] = md5($passwd['email'] . $encryptedpasswordb);
-			$logincode = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'login'");
-			while($code = dbassoc($logincode)) {
-				eval($code['code_text']);
+				$_SESSION[$sitekey."_skin"] = $siteskin;
+				$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
+				$_SESSION[$sitekey."_salt"] = md5($passwd['email'] . $encryptedpasswordb);
+				$logincode = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'login'");
+				while($code = dbassoc($logincode)) {
+					eval($code['code_text']);
+				}
 			}
 		}
 
@@ -167,14 +167,14 @@
 				else session_start();
 			}
 			if (session_status() === PHP_SESSION_ACTIVE) {
-				$_SESSION[SITEKEY."_skin"] = $siteskin;
 				session_regenerate_id(true);
-			}
-			$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
-			$_SESSION[$sitekey."_salt"] = md5($passwd['email'] . $encryptedpasswordm);
-			$logincode = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'login'");
-			while($code = dbassoc($logincode)) {
-				eval($code['code_text']);
+				$_SESSION[$sitekey."_skin"] = $siteskin;
+				$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
+				$_SESSION[$sitekey."_salt"] = md5($passwd['email'] . $encryptedpasswordm);
+				$logincode = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'login'");
+				while($code = dbassoc($logincode)) {
+					eval($code['code_text']);
+				}
 			}
 		}
 
