@@ -209,20 +209,15 @@ if(isset($_POST['submit']) || isset($_GET['offset'])) {
 		}
 	}
 	// Begin story length
-	unset($wordcount);
-	$wordlow = isset($_REQUEST['wordlow']) && isNumber($_REQUEST['wordlow']) ? $_REQUEST['wordlow'] : "-500";
-	$wordhigh = isset($_REQUEST['wordhigh']) && isNumber($_REQUEST['wordhigh']) ? $_REQUEST['wordhigh'] : "1000000";
-	if($wordlow != "-500") $wordcount = "stories.wordcount > ".$wordlow;
-	if($wordhigh != "1000000") 
-	{
-		if($wordcount) $wordcount .= " AND stories.wordcount < ".$wordhigh;
-		else $wordcount = "stories.wordcount < ".$wordhigh;
-	}
-	if($wordhigh < $wordlow) $wordcount = "stories.wordcount < ".$wordlow;
-	if(!empty($wordcount)) {
-		$query[] = "($wordcount)";
-		$countquery[] = "($wordcount)";
-	}
+	$wordlow = isset($_REQUEST['wordlow']) ? $_REQUEST['wordlow'] : "-500";
+	$wordhigh = isset($_REQUEST['wordhigh']) ? $_REQUEST['wordhigh'] : "1000000";
+	$wordcount = array();
+	if($wordlow === '1000000') $wordcount[] = "stories.wordcount >= 100000";
+	else if(is_string($wordlow) && preg_match('/^[0-9]+$/D', $wordlow)) $wordcount[] = "stories.wordcount > ".$wordlow;
+	if($wordhigh === '-500') $wordcount[] = "stories.wordcount < 500";
+	else if($wordhigh !== '1000000' && is_string($wordhigh) && preg_match('/^[0-9]+$/D', $wordhigh)) $wordcount[] = "stories.wordcount < ".$wordhigh;
+	$query = array_merge($query, $wordcount);
+	$countquery = array_merge($countquery, $wordcount);
 	// End wordcount
 
 	$codeblocks = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'browseterms'");
