@@ -77,6 +77,17 @@
 					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
 				}
 			}
+			else if(!isset($_POST['cookiecheck'])) {
+				$securecookiecheck = in_array(strtolower((string)(isset($_SERVER['HTTPS']) ? $_SERVER['HTTPS'] : '')), array('on', '1'), true);
+				if (version_compare(PHP_VERSION, '7.3.0', '>=')) {
+					setcookie($sitekey."_useruid", $passwd['uid'], array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
+				}
+				else {
+					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+				}
+			}
 			// as of CVE-2026-115560, you can no longer set these settings if
 			// session.upload_progress.enabled is set to 'On'
 			if (session_status() === PHP_SESSION_NONE) {
@@ -104,11 +115,22 @@
 				$securecookiecheck = in_array(strtolower((string)(isset($_SERVER['HTTPS']) ? $_SERVER['HTTPS'] : '')), array('on', '1'), true);
 				if (version_compare(PHP_VERSION, '7.3.0', '>=')) {
 					setcookie($sitekey."_useruid", $passwd['uid'], array('expires' => time()+60*60*24*30, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), array('expires' => time()+60*60*24*30, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), array('expires' => time()+60*60*24*30, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
 				}
 				else {
 					setcookie($sitekey."_useruid",$passwd['uid'], time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+				}
+			}
+			else if(!isset($_POST['cookiecheck'])) {
+				$securecookiecheck = in_array(strtolower((string)(isset($_SERVER['HTTPS']) ? $_SERVER['HTTPS'] : '')), array('on', '1'), true);
+				if (version_compare(PHP_VERSION, '7.3.0', '>=')) {
+					setcookie($sitekey."_useruid", $passwd['uid'], array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
+				}
+				else {
+					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
 				}
 			}
 			// as of CVE-2026-115560, you can no longer set these settings if
