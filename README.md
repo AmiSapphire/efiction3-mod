@@ -100,7 +100,8 @@ Even earlier installs actually never specified an SQL session but rather used th
 - blocks/shoutbox/shoutbox.php: two security patches (one from @ariadoss, one from upstream)
 - admin/categories.php, includes/javascript.js: categories tree expand/collapse behavior update as the code was too old patch - re-implemented from upstream
 - includes/categories.php: have the multiple categories notice not show up in Advanced Search
-- includes/corefunctions.php: PHP 8.x deprecation fix - null -> empty string (self-induced; was a patch for array|object)
+- includes/corefunctions.php: PHP 8.x deprecation fix - null -> empty string (self-induced; was a patch for array to string conversion)
+- blocks/skinchange/skinchange.php: potential script execution using a GET parameter in the right place, so they are now entity-escaped and slash-escaped - security patch from @ariadoss
 
 
 ### Changes and Fixes - Version 0.9.4
@@ -162,7 +163,6 @@ Even earlier installs actually never specified an SQL session but rather used th
 - header.php: leftover array typo oversight fix with age consent feature
 - admin/settings.php: SMTP updates/fixes and test code implementation and oversights breaking Ratings and $storiespath fixes
 - blocks/menu/menu.php: Array to string conversion warning when accessing the menu block page fix
-- blocks/skinchange/skinchange.php: potential script execution using a GET parameter in the right place, so they are now entity-escaped and slash-escaped - security patch from @ariadoss
 - admin/panels.php: Trying to access offset array on null PHP warning when creating a new panel entry fixes, Undefined array key PHP warning when viewing the list that contains a panel with null entries fix
 - reviews.php: Prevent users/anons from trying to create/rate nonexistent or no longer existing stories and series fix and reviews page showing up to null stories/series fix (these also had PHP warnings, but the checks made most of them nil), Uncaught TypeError with leaving a review on a story/chapter with co-authors present fix (likely related to newer upstream patches)
 - viewstory.php: Add proper chapter checks for missing or nonexistent chapters (was Undefined variable warnings when trying to access a nonexistent or formerly existing chapter for PHP 8 users dirty fix)
