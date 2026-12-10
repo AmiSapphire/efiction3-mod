@@ -24,7 +24,7 @@ if(!defined("_CHARSET")) exit( );
 if(!isset($item)) $item = "";
 if(!isset($action)) $action == "add";
 if ($rateguard == 1) {
-$form = ""._REVIEWRATEGUARD."<br><form method=\"POST\" id=\"reviewform\" enctype=\"multipart/form-data\" action=\"reviews.php?action=".($action == "edit" ? "edit&amp;reviewid=".$review['reviewid'] : "add&amp;type=$type&amp;item=$item").(!empty($nextchapter) ? "&amp;next=$nextchapter" : "")."\">
+$form = "<table style=\"margin: 0 auto; width: 40%; text-align: center;\"><tr><td>"._REVIEWRATEGUARD."</td></tr></table><br><form method=\"POST\" id=\"reviewform\" enctype=\"multipart/form-data\" action=\"reviews.php?action=".($action == "edit" ? "edit&amp;reviewid=".$review['reviewid'] : "add&amp;type=$type&amp;item=$item").(!empty($nextchapter) ? "&amp;next=$nextchapter" : "")."\">
 <div style=\"width: 350px; margin: 0 auto; text-align: left;\"><label for=\"reviewer\">"._NAME.":</label> ";
 }
 else if ($rateguard == 0) {

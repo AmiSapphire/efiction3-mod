@@ -108,7 +108,6 @@ define ("_REMOVE", "Remove");
 define ("_REQUIREDINFO", "Some of the required information is missing.  Please check your input.");
 define ("_REVIEW", "Review");
 define ("_REVIEWNOTE", "<span style=\"text-decoration: underline; font-weight: bold;\">Note:</span> You may submit either a rating or a review or both.");
-define ("_REVIEWRATEGUARD", "<center>Warning: This archive has a review ratings guard.<br>Instead of creating a new review for a reviewer that<br>already created one prior, it updates them without confirmation.<br>So you must edit your review instead.</center>");
 define ("_REVIEWRATING", _RATING);
 define ("_REVIEWS", "Reviews");
 define ("_RETIRE", "Retire");
@@ -172,6 +171,7 @@ define ("_REVEMAIL2", "Hello,
   You have received a new review at $sitename.\r\n You can view your new review at <a href='$url/reviews.php?%1\$s'>$url/reviews.php?%1\$s</a>.
 If you no longer wish to receive e-mails such as this, please go to <a href='$url/user.php'>your account</a>\r\n
 on $sitename, and edit your profile."); // Modified 11-12-05
+define ("_REVIEWRATEGUARD", "<span style=\"text-decoration: underline; font-weight: bold;\">Warning:</span> This archive has a review ratings guard. Instead of creating a new review for a reviewer that already created one prior, it updates them without confirmation. So you must edit your review instead.");
 define ("_REVIEWSFOR", "Reviews For");
 define ("_REVTHANKYOU", "Thank you for your review!");
 define ("_SIGNED", "Signed");
