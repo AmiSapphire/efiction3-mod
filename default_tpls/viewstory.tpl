@@ -20,7 +20,7 @@
 <div class='notes'><div class='title'><span class='label'>Chapter End Notes:</span></div><div class='noteinfo'>{endnotes}</div></div>
 <!-- END BLOCK : endnotes -->
 <div id="prev">{prev}</div><div id="next">{next}</div>
-<div class="jumpmenu2">{jumpmenu2}</div>
-<div class="respond">{addtofaves} {roundrobin}</div>
+<div class="jumpmenu2">{jumpmenu2}</div><br />
+<div class="respond">{addtofaves} {roundrobin}</div><br />
 {reviewform}
 <!-- INCLUDE BLOCK : footer -->
