@@ -51,7 +51,7 @@ if(!defined("_CHARSET")) exit( );
 			else $categories = "0";
 			if(check_prefs($_POST['uid'])) $result = dbquery("UPDATE ".TABLEPREFIX."fanfiction_authorprefs SET level = '".$_POST['adlevel']."', contact = '$contact', categories = '$categories' WHERE uid = '".$_POST['uid']."'");
 			else $result = dbquery("INSERT INTO ".TABLEPREFIX."fanfiction_authorprefs(`level`, `contact`, `categories`,  `uid`) VALUES ('".$_POST['adlevel']."', '$contact', '$categories', '".$_POST['uid']."')");
-			if($result) $output .= write_message(_ACTIONSUCCESSFUL._BACK2ADMIN);
+			if($result) $output .= write_message(_ACTIONSUCCESSFUL." "._BACK2ADMIN);
 			else $output .= write_message(_ERROR);
 		}
 		else {
@@ -81,7 +81,7 @@ if(!defined("_CHARSET")) exit( );
 				for($x = 1; $x < 5; $x++) {
 					$output .= "<option value=\"$x\"".(isset($adlevel) && $adlevel == $x ? " selected" : "").">$x</option>";
 				}
-			$output .= "</select><A HREF=\"#adlevel\" class=\"pophelp\">[?]<span>"._HELP_ADLEVEL."</span></A></div>";
+			$output .= "</select> <A HREF=\"#adlevel\" class=\"pophelp\">[?]<span>"._HELP_ADLEVEL."</span></A></div>";
 			include("includes/categories.php");
 			$output .= (isset($adcategories) ? "<input type=\"hidden\" name=\"oldcats\" value=\"$adcategories\">" : "")."
 				<div><label for=\"contact\">"._CONTACT.":</label>
