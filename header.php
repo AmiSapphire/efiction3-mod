@@ -216,36 +216,11 @@ if(USERUID) {
 }
 if(isset($_REQUEST['sort'])) $defaultsort = $_REQUEST['sort'] == "update" ? 1 : 0;
 define("_ORDERBY", " ORDER BY ".($defaultsort == 1 ? "updated DESC" : "stories.title ASC"));
-if($current == "viewstory"){
-	if(isset($chapid)) {
-		$squery = dbquery("SELECT sid, inorder FROM ".TABLEPREFIX."fanfiction_chapters WHERE chapid = ".$chapid." LIMIT 1");
-		list($sid, $chapter) = dbrow($squery);
-	}
-	if(empty($sid)) $sid = isset($_GET['sid']) && isNumber($_GET['sid']) ? $_GET['sid'] : false;
-	$titlequery = dbquery("SELECT story.title, story.coauthors, "._PENNAMEFIELD." as penname, story.summary FROM ".TABLEPREFIX."fanfiction_stories as story, "._AUTHORTABLE." WHERE sid = '".$sid."' AND "._UIDFIELD." = story.uid LIMIT 1");
-	if($story = dbassoc($titlequery)) { 
-			$authlink[] = $story['penname'];
-		if($story['coauthors']) {
-			$coquery = dbquery("SELECT "._PENNAMEFIELD." as penname FROM "._AUTHORTABLE." LEFT JOIN ".TABLEPREFIX."fanfiction_coauthors as ca ON "._UIDFIELD." = ca.uid WHERE ca.sid = '$sid'");
-			while($co = dbassoc($coquery)) {
-				$authlink[] = $co['penname'];
-			}
-		}
-		$titleinfo = stripslashes($story['title'])." "._BY." ".implode(", ", $authlink);
-		$metaDesc = htmlspecialchars(stripslashes($story['summary']));
-		$filename = basename($titleinfo.".html");
-		$ie = strpos("msie", strtolower($_SERVER['HTTP_USER_AGENT'])) !== false ? true : false;
-		if ($ie) $filename = rawurlencode($filename);
-		//header("Content-Disposition: inline; filename=\"".$titleinfo."\"");
- 	}
-}
-if($current == "viewuser" && (isNumber(isset($uid) ? $uid : null))) {
-	$author = dbquery("SELECT "._PENNAMEFIELD." as penname FROM "._AUTHORTABLE." WHERE "._UIDFIELD." = '".$uid."'");
-	list($penname) = dbrow($author);
-	$titleinfo = "$sitename :: $penname";
-}
+// custom specified titles were relocated to this file: includes/pagetitles.php
+include(_BASEDIR."includes/pagetitles.php");
 echo _DOCTYPE."<html lang={$language}><head>";
 echo "<meta charset='utf-8' />";
+// this singular line should never be moved to includes/pagetitles.php
 if(!isset($titleinfo)) $titleinfo = "$sitename :: $slogan";
 if(isset($metaDesc)) echo "<meta name='description' content='$metaDesc'>";
 echo "<title>$titleinfo</title>";
