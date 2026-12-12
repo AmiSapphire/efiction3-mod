@@ -1,5 +1,5 @@
 <?php
-// The list of page titles used around the script - some were formerly stored in header.php
+// The list of page titles used around the script - these were formerly stored in header.php
 // This was done because editing header.php directly became too unwieldy
 // This is the start of the eFiction 3 Mod custom title layout - if you know how eFiction
 // works, custom page titles can be used as the HTML <title> tag behavior

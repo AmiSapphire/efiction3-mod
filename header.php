@@ -216,8 +216,11 @@ if(USERUID) {
 }
 if(isset($_REQUEST['sort'])) $defaultsort = $_REQUEST['sort'] == "update" ? 1 : 0;
 define("_ORDERBY", " ORDER BY ".($defaultsort == 1 ? "updated DESC" : "stories.title ASC"));
-// custom specified titles were relocated to this file: includes/pagetitles.php
-include(_BASEDIR."includes/pagetitles.php");
+// pagetitles_custom.php override - otherwise it uses the original page titles mentioned here
+if(file_exists(_BASEDIR."includes/pagetitles_custom.php")) {
+	include(_BASEDIR."includes/pagetitles_custom.php");
+}
+else include(_BASEDIR."includes/pagetitles.php");
 echo _DOCTYPE."<html lang={$language}><head>";
 echo "<meta charset='utf-8' />";
 // this singular line should never be moved to includes/pagetitles.php
