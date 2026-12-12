@@ -26,6 +26,7 @@ if(isset($_GET['action']) && $_GET['action'] == "list") {
 	$list = "members";
 }
 else if(isset($_GET['list']) && $_GET["list"] == "authors") $current = "authors";
+else if(isset($_GET['list']) && $_GET["list"] == "admins") $current = "admins";
 else $current = "members";
 
 include ("header.php");
