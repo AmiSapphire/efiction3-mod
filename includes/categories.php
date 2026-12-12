@@ -28,7 +28,10 @@ if(!defined("_CHARSET")) exit( );
 if(!isset($catid)) $catid = array( );
 
 $output .= "<div style='width: 99.9%; float: left;'>\r\n";
-if ($multiplecats && (isset($_GET['action']) && $_GET['action'] != "advanced") && $current = "search") {
+if (empty($current)) $current = "";
+if (empty($do)) $do = "";
+if ($multiplecats && ((isset($_GET['action']) && $_GET['action'] != "advanced") && ($current = "search")) &&
+  ($multiplecats && (isset($_GET['action']) && $_GET['action'] != "admins") && ($do = "edit"))) {
 	$output .= "<div style=\"text-align: center;\"><b>"._MULTIPLECATEGORIES."</b></div>\r\n";
 }
 $output .= "<div style='width: 40%; float: left;'><label for='catoptions'>"._CATOPTIONS."</label> <br />
