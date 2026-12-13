@@ -77,7 +77,7 @@ function relevelcategory($cat, $leveldown) {
 			while($story = dbassoc($stories)) {
 				$cats = explode(",", $story['catid']);
 				if(count($cats) == 1) $newcat = "-1";
-				else $newcat = implode(",", array_dif($cats, array($catid)));
+				else $newcat = implode(",", array_diff($cats, array($catid)));
 				dbquery("UPDATE ".TABLEPREFIX."fanfiction_stories SET catid = '$newcat' WHERE sid = '$story[sid]' LIMIT 1");					
 			}
 			$code = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'delcategory'");
