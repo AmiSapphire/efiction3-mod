@@ -35,6 +35,7 @@ if(dbnumrows($result)) {
 	$output .= "<table class=\"tblborder\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin: 0 auto; width: 90%;\"><tr class=\"tblborder\"><th>"._TITLE."</th><th>"._AUTHOR."</th><th>"._CATEGORY."</th><th>"._OPTIONS."</th></tr>";
 	$array = explode(",", $admincats);
 	while ($story = dbassoc($result)) {
+		if (empty($_GET['view'])) $_GET['view'] = "cats";
 		if(!$admincats || $_GET['view'] == "all" || sizeof(array_intersect(explode(",", $story['catid']), explode(",", $admincats)))) {
 			$output .= "<tr class=\"tblborder\">";
 			$output .= "<td class=\"tblborder\"><a href=\"viewstory.php?sid=$story[sid]\">".stripslashes($story['storytitle'])."</a>";
