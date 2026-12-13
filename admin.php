@@ -42,7 +42,10 @@ else include_once("languages/en_admin.php");
 	if(!isADMIN) accessDenied( );
 	// The admin panels put these values straight into SQL. They are all ids, so anything
 	// else (other than the few words the panels use) is refused here once for all panels.
-	$ef_idkeys = array('uid', 'sid', 'rid', 'chapid', 'catid', 'parentcatid', 'charid', 'class', 'type_id', 'subof', 'field', 'displayorder',
+	if ($action == "admins") $ef_idkeys = array('uid', 'sid', 'rid', 'chapid', 'parentcatid', 'charid', 'class', 'type_id', 'subof', 'field', 'displayorder',
+		'after', 'orderafter', 'revoke', 'lock', 'unlock', 'validate', 'release', 'retire', 'remove', 'feature', 'level', 'adlevel', 'category',
+		'cat', 'delete', 'edit', 'warning', 'reviewid', 'seriesid', 'inorder', 'message_id', 'link_id', 'nid', 'cid', 'panel_level');
+	else $ef_idkeys = array('uid', 'sid', 'rid', 'chapid', 'catid', 'parentcatid', 'charid', 'class', 'type_id', 'subof', 'field', 'displayorder',
 		'after', 'orderafter', 'revoke', 'lock', 'unlock', 'validate', 'release', 'retire', 'remove', 'feature', 'level', 'adlevel', 'category',
 		'cat', 'delete', 'edit', 'warning', 'reviewid', 'seriesid', 'inorder', 'message_id', 'link_id', 'nid', 'cid', 'panel_level');
 	// "type" is used by admin/classifications.php (delete=type)
