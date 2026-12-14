@@ -73,8 +73,8 @@
 					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), array('expires' => time()+60*60*24*30, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
 				}
 				else {
-					setcookie($sitekey."_useruid",$passwd['uid'], time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_useruid",$passwd['uid'], time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
 				}
 			}
 			else if(!isset($_POST['cookiecheck'])) {
@@ -84,8 +84,8 @@
 					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
 				}
 				else {
-					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
 				}
 			}
 			// as of CVE-2026-115560, you can no longer set these settings if
@@ -118,8 +118,8 @@
 					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), array('expires' => time()+60*60*24*30, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
 				}
 				else {
-					setcookie($sitekey."_useruid",$passwd['uid'], time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_useruid",$passwd['uid'], time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), time()+60*60*24*30, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
 				}
 			}
 			else if(!isset($_POST['cookiecheck'])) {
@@ -129,8 +129,8 @@
 					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
 				}
 				else {
-					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordm), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
 				}
 			}
 			// as of CVE-2026-115560, you can no longer set these settings if
