@@ -91,7 +91,7 @@ Even earlier installs actually never specified an SQL session but rather used th
 ### Changes and Fixes - Version 0.9.6
 
 - more general script cleanup
-- custom pagetitle support: meaning that the HTML title tag behavior can be used by the user, but you need to know PHP and MySQL, especially for new entries (there is a sample file in includes as includes/pagetitles_custom_sample.php - must be renamed to pagetitles-custom.php)
+- custom pagetitle support: meaning that the HTML title tag behavior can be used by the user, but you need to know PHP and MySQL, especially for new entries (there is a sample file in includes as includes/pagetitles_custom_sample.php - must be renamed to pagetitles_custom.php)
 - authors.php: add site admin current variable to enable custom page title support
 - browse/categories.php: fix No Results message behavior (properly detect for empty parent category list), as the message showed up in subcategories (which have their own message), effectively doubling the message on those pages
 - admin/admins.php: formating fixes
