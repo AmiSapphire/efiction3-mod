@@ -16,7 +16,7 @@ $catid = isset($_GET['catid']) && is_string($_GET['catid']) ? explode(',', $_GET
 $catid = array_filter($catid, function($id) { return $id === '-1' || preg_match('/^[0-9]+$/D', $id); });
 if(!$catid) $catid = array('-1');
 $characters = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_characters WHERE catid IN (".implode(',', $catid).") ORDER BY charname");
-if(!isset($_GET['element']) || !preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/', $_GET['element'])) $_GET['element'] = '';
+if(!isset($_GET['element']) || !is_string($_GET['element']) || !preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/D', $_GET['element'])) $_GET['element'] = '';
 echo "var element = '".addslashes($_GET['element'])."';\n";
 $x = 0;
 $find = array ('"', chr(150), chr(147), chr(148), chr(146));
