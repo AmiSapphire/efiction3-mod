@@ -88,6 +88,24 @@ Even earlier installs actually never specified an SQL session but rather used th
 # Changelog
 
 
+### Changes and Fixes - Version 0.9.6
+
+- more general script cleanup
+- custom pagetitle support: meaning that the HTML title tag behavior can be used by the user, but you need to know PHP and MySQL, especially for new entries (there is a sample file in includes as includes/pagetitles_custom_sample.php - must be renamed to pagetitles-custom.php)
+- authors.php: add site admin current variable to enable custom page title support
+- browse/categories.php: fix No Results message behavior (properly detect for empty parent category list), as the message showed up in subcategories (which have their own message), effectively doubling the message on those pages
+- admin/admins.php: formating fixes
+- includes/categories.php: Exclude the Edit Admin Privileges page from showing the multiple categories notice
+- admin.php: fix upstream breakage of Edit Admin Privileges - this broke category removal as admin/admins.php utilizes the catid id for category removal (category additions were perfectly fine)
+- admin/categories.php: fix very old (decades) 'array_diff' typo
+- admin/submitted.php: fix undefined array key PHP warning (an oversight) due to the fact that submitted does show 'cats' by default, but the view was empty if visited directly
+- admin/news.php: harden the news editor in admin panel - from upstream
+- includes/categorylist.php: array behavior in the picker's element may crash the page causing an Uncaught TypeError fix
+- viewuser.php: implement missing user checks for th euser contact form panel without the hidden panel check - from upstream
+- header.php: an array in a request should no longer crash the page in PHP 8 for a hacking attempt fix - also fix missing BASEDIR and languages file use for it - partly from upstream, partly from original fork
+
+
+
 ### Changes and Fixes - Version 0.9.5
 
 - even further session hardening and behavior changes
