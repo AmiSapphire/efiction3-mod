@@ -83,10 +83,23 @@ if(!$penname) {
 	exit();
 }
 $tpl->assign("pagetitle", "<div id='pagetitle'>$penname</div>");
-$panelquery = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_panels WHERE ".($action ? "panel_name = '$action' AND (panel_type = 'P' OR panel_type = 'F')" : "panel_type = 'P' AND panel_hidden = 0 ORDER BY panel_order ASC")." LIMIT 1");
+// upstream code with 'hidden' panel check removed - that 'hidden' panel check
+// is not used here because in panels, with hidden unchecked and level set to 0
+// (and no other level, which is an oversight regarding upstream), it will show
+// the contact tab right next to the stories/series/favorites tabs (which is
+// intended as that is what the 'hidden' function always did), and that
+// behavior is not desired here
+function contact_panel_allowed($panel) {
+	$level = (int) $panel['panel_level'];
+	if($level === 0) return true;
+	if($level === 1) return isMEMBER;
+	return isADMIN && (int) uLEVEL >= 1 && (int) uLEVEL <= $level;
+}
+$panelquery = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_panels WHERE ".($action ? "panel_name = '$action' AND (panel_type = 'P' OR panel_type = 'F')" : "panel_type = 'P' AND panel_hidden = 0 AND panel_name <> 'contact' ORDER BY panel_order ASC")." LIMIT 1");
 if($panelquery) {
 	$panel = dbassoc($panelquery);
-	if(!empty($panel['panel_url']) && file_exists(_BASEDIR.$panel['panel_url'])) include(_BASEDIR.$panel['panel_url']);
+	if($panel && $panel['panel_name'] === 'contact' && !contact_panel_allowed($panel)) $output .= write_error(_NOTAUTHORIZED);
+	else if(!empty($panel['panel_url']) && file_exists(_BASEDIR.$panel['panel_url'])) include(_BASEDIR.$panel['panel_url']);
 	else if(file_exists("user/".$panel['panel_name'].".php")) include("user/".$panel['panel_name'].".php");
 	else $output .= write_error(_ERROR);
 }
@@ -95,7 +108,7 @@ else if($action) $output .= write_error(_ERROR);
 $tpl->gotoBlock("_ROOT");
 $panelquery = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_panels WHERE panel_hidden != '1' AND panel_level = '0' AND (panel_type = 'P'".($favorites ? " OR panel_type = 'F'" : "").") ORDER BY panel_type DESC, panel_order ASC, panel_title ASC");
 $numtabs = dbnumrows($panelquery);
-$tabwidth = floor(100 / $numtabs);
+$tabwidth = $numtabs ? floor(100 / $numtabs) : 0;
 if(!$panelquery) $output .= write_error(_ERROR);
 
 // Special tab counts
