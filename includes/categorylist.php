@@ -3,6 +3,7 @@ define("_BASEDIR", "../");
 define("_CATCHARSET", "utf-8");
 
 include("../config.php");
+include("../includes/dbfunctions.php");
  
 
 list($tableprefix, $lang) = dbrow(dbquery("SELECT tableprefix, language FROM ".$settingsprefix."fanfiction_settings WHERE sitekey = '$sitekey'"));

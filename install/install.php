@@ -113,6 +113,7 @@ else if (isset($_REQUEST['language']))
 else
 {
 	include("../config.php");
+	include("../includes/dbfunctions.php");
 
 	$dbconnect = dbconnect($dbhost, $dbuser, $dbpass, $dbname);
 	$settings = dbquery("SELECT tableprefix, language FROM " . $settingsprefix . "fanfiction_settings WHERE sitekey = '" . $sitekey . "'");
