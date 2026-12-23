@@ -8,7 +8,7 @@ function session_settings_start() {
 	// messing with this setting in PHP 8.4.0 and newer trips up a deprecation
 	// notice; should be 1 there anyway
 	ini_set('session.use_only_cookies', '1');
-	ini_set('use_strict_mode', '1');
+	ini_set('session.use_strict_mode', '1');
 	// messing with this setting in version 8.4.0 and newer trips up a deprecation
 	// notice; should be 0 there anyway
 	ini_set('session.use_trans_sid', '0');
