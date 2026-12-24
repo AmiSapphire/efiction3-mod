@@ -6,7 +6,7 @@ This version is essentially a version of 'future 3.5.9' wiith some of my interna
 ## Requirements
 
 - Minimum: PHP 7.4, MySQL 5.7.7 or MariaDB 10.6
-- Recommended: PHP 8.4, MySQL 8.0 or MariaDB 11.4
+- Recommended: PHP 8.4+, MySQL 8.0+ or MariaDB 11.4+
 - Tested Working: PHP: 7.4.33, 8.5.8; MariaDB: 10.6, 10.11, 11.4
 
 
@@ -42,6 +42,25 @@ session.cookie_samesite = "Lax"
 You may want this as well:
 
 session.use_strict_mode = 1
+
+Though, as of version 0.9.7, you're better off not having session upload progress disabled entirely, as the rewritten session cookie behavior will not work properly otherwise. In PHP 8.6.1 (and not 8.6.0, despite defaulting to off there), this is stated in php.ini for session.upload_progress.enabled:
+
+**When On, session INI settings cannot be changed at runtime.**
+
+
+As of version 0.9.7, it is recommended that if possible, a .user.ini if PHP-FPM is running (or .htaccess if mod_php is running) is to be used in the top level directory of your eFiction install with the following entries:
+
+session.save_path
+session.gc_divisor
+session.gc_maxlifetime
+
+This is specific to most webhosts (especially shared ones), so this line is relatively undocumented (this will NOT work on stock PHP):
+
+session.force_path = 0
+
+This is meant for php.ini if possible, can try .user.ini or .htaccess; it enables you to use a custom session save path.
+
+Reference: https://stackoverflow.com/questions/28413689/php-sessions-with-cookies-lifetime-and-files
 
 
 ### Database
@@ -88,6 +107,17 @@ Even earlier installs actually never specified an SQL session but rather used th
 # Changelog
 
 
+### Changes and Fixes - Version 0.9.7
+
+- general cleanup - dbfunctions includes
+- includes/session_cookies.php: fix stupid self-induced typo regarding strict mode setting
+- header.php: use upstream hacking prevention behavior as the original's fixed attempt breaks module administration behavior (install/uninstall/modify/update)
+- modules/challenges/uninstall.php: Uncaught TypeError in undefined constant _UNINSTALLWARNING preventing module uninstall fix
+- modules/challenges/install.php: duplicate entry when installing the module fix
+- rewritten session cookie behavior: meaning Remember Me logins actually work this time - authenticated Remember Me sessions have a long cookie lifetime, authenticated regular sessions have a lower lifetime, and unauthenticated sessions are just even longer lifetime sessions but without user data
+
+
+
 ### Changes and Fixes - Version 0.9.6
 
 - more general script cleanup
@@ -101,7 +131,7 @@ Even earlier installs actually never specified an SQL session but rather used th
 - admin/submitted.php: fix undefined array key PHP warning (an oversight) due to the fact that submitted does show 'cats' by default, but the view was empty if visited directly
 - admin/news.php: harden the news editor in admin panel - from upstream
 - includes/categorylist.php: array behavior in the picker's element may crash the page causing an Uncaught TypeError fix
-- viewuser.php: implement missing user checks for th euser contact form panel without the hidden panel check - from upstream
+- viewuser.php: implement missing user checks for the user contact form panel without the hidden panel check - from upstream
 - header.php: an array in a request should no longer crash the page in PHP 8 for a hacking attempt fix - also fix missing BASEDIR and languages file use for it - partly from upstream, partly from original fork
 
 
