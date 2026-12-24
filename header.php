@@ -38,7 +38,6 @@ $allowed_tags = '';
 $ef_get_values = array();
 array_walk_recursive($_GET, function ($value) use (&$ef_get_values) { $ef_get_values[] = $value; });
 foreach ($ef_get_values as $v) {
-	if(!defined("_BASEDIR")) define("_BASEDIR", "");
 	if(preg_match('@<script[^>]*?>.*?</script>@si', $v) ||
 		preg_match("'@<iframe[^>]*?>.*?</script>@si'", $v) ||
 		preg_match("'@<applet[^>]*?>.*?</script>@si'", $v) ||
@@ -46,9 +45,8 @@ foreach ($ef_get_values as $v) {
 		preg_match('@<[\/\!]*?[^<>]*?>@si', $v) ||
 		preg_match('@<style[^>]*?>.*?</style>@siU', $v) ||
 		preg_match('@<![\s\S]*?--[ \t\n\r]*>@', $v)) {
-		include(__DIR__.'/languages/en.php'); // no language set yet, so default to English.	
 		if(!headers_sent()) { header("HTTP/1.1 400 Bad Request"); header("Content-Type: text/plain; charset=UTF-8"); }
-		die (_POSSIBLEHACK);
+		die("Possible hacking attempt: this address contains HTML, so it was refused.");
 	}
 }
 unset($ef_get_values, $v);
