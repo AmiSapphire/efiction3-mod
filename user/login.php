@@ -84,8 +84,8 @@
 					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), array('expires' => time()-86400, 'path' => ''.basename(__DIR__).'', 'secure' => $securecookiecheck || (bool)ini_get('session.cookie_secure'), 'httponly' => true, 'samesite' => 'Lax'));
 				}
 				else {
-					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
-					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), true);
+					setcookie($sitekey."_useruid",$passwd['uid'], time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
+					setcookie($sitekey."_salt", md5($passwd['email'].$encryptedpasswordb), time()-86400, ''.basename(__DIR__).'', '', $securecookiecheck || (bool)ini_get('session.cookie_secure'), false, true);
 				}
 			}
 			// as of CVE-2026-115560, you can no longer set these settings if
@@ -103,6 +103,7 @@
 				unset($_SESSION[$sitekey."_skin"]);
 				$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
 				$_SESSION[$sitekey."_salt"] = md5($passwd['email'] . $encryptedpasswordb);
+				$_SESSION[$sitekey."_last_activity"] = time();
 				$logincode = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'login'");
 				while($code = dbassoc($logincode)) {
 					eval($code['code_text']);
@@ -148,6 +149,7 @@
 				unset($_SESSION[$sitekey."_skin"]);
 				$_SESSION[$sitekey."_useruid"] = $passwd['uid'];
 				$_SESSION[$sitekey."_salt"] = md5($passwd['email'] . $encryptedpasswordm);
+				$_SESSION[$sitekey."_last_activity"] = time();
 				$logincode = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'login'");
 				while($code = dbassoc($logincode)) {
 					eval($code['code_text']);

@@ -2,12 +2,15 @@
 if(!defined("_LOGOUTCHECK")) exit( );
 	define("_BASEDIR", "");
 	include("config.php");
+	// as of CVE-2026-115560, you can no longer set these settings if
+	// session.upload_progress.enabled is set to 'On'
 	$sessionuploadprogress = ini_get('session.upload_progress.enabled');
 	if ($sessionuploadprogress == false) {
 		session_name('eFiction3Mod');
 		session_start( );
 	}
 	else session_start( );
+	require_once(_BASEDIR.'includes/session_cookies.php');
 	if (session_status() === PHP_SESSION_ACTIVE) {
 		foreach ($_SESSION as $VarName => $Value)  { 
 			if(substr($VarName, 0, strlen($sitekey)) == $sitekey) {

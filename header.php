@@ -35,6 +35,7 @@ define ("_HEADERCHARSET", "utf-8");
 //default values to avoid ajax issue when notice error are on
 $allowed_tags = '';
 
+// Prevent possible XSS attacks via $_GET.
 $ef_get_values = array();
 array_walk_recursive($_GET, function ($value) use (&$ef_get_values) { $ef_get_values[] = $value; });
 foreach ($ef_get_values as $v) {
@@ -45,34 +46,12 @@ foreach ($ef_get_values as $v) {
 		preg_match('@<[\/\!]*?[^<>]*?>@si', $v) ||
 		preg_match('@<style[^>]*?>.*?</style>@siU', $v) ||
 		preg_match('@<![\s\S]*?--[ \t\n\r]*>@', $v)) {
+		include(__DIR__.'/languages/en.php'); // no language set yet, so default to English.	
 		if(!headers_sent()) { header("HTTP/1.1 400 Bad Request"); header("Content-Type: text/plain; charset=UTF-8"); }
 		die("Possible hacking attempt: this address contains HTML, so it was refused.");
 	}
 }
 unset($ef_get_values, $v);
-
-// as of CVE-2026-115560, you can no longer set these settings if
-// session.upload_progress.enabled is set to 'On'
-if (session_status() === PHP_SESSION_NONE) {
-	$sessionuploadprogress = ini_get('session.upload_progress.enabled');
-	if ($sessionuploadprogress == false) {
-		require_once(__DIR__.'/includes/session_cookies.php');
-		session_settings_start();
-	}
-	else session_start();
-}
-// clear the global variables if register globals is on.
-if(ini_get('register_globals')) {
-	$arrayList = array_merge($_SESSION, $_GET, $_POST, $_COOKIE);
-	foreach($arrayList as $k => $v) {
-		unset($GLOBALS[$k]);
-	}
-}                   
- 
-Header('Cache-Control: private, no-cache, must-revalidate, max_age=0, post-check=0, pre-check=0');
-header ("Pragma: no-cache"); 
-header ("Expires: 0"); 
-header("Content-Type: text/html; charset="._HEADERCHARSET);
 
 // Locate config.php and set the basedir path
 $folder_level = "";
@@ -82,6 +61,50 @@ if(!defined("_BASEDIR")) define("_BASEDIR", $folder_level);
 if (file_exists(_BASEDIR . "config.php"))
 {
 	include_once(_BASEDIR . "config.php");
+}
+
+// as of CVE-2026-115560, you can no longer set these settings if
+// session.upload_progress.enabled is set to 'On'
+if (session_status() === PHP_SESSION_NONE) {
+	if(!defined("_BASEDIR")) define("_BASEDIR", "");
+	include(_BASEDIR.'config.php');
+	$sitekeygrab = dbquery("SELECT sitekey from ".$settingsprefix."fanfiction_settings");
+	$sitekeyarray = dbassoc($sitekeygrab);
+	$sitekey = implode("",$sitekeyarray);
+	$sessionuploadprogress = ini_get('session.upload_progress.enabled');
+	if ($sessionuploadprogress == false) {
+		if ((isset($_SESSION[$sitekey."_useruid"]) && !empty($_SESSION[$sitekey."_useruid"]) &&
+		  is_string($_SESSION[$sitekey."_useruid"])) &&
+		  (isset($_SESSION[$sitekey."_salt"]) && !empty($_SESSION[$sitekey."_salt"]) &&
+		  is_string($_SESSION[$sitekey."_salt"]))) {
+			require_once(__DIR__.'/includes/session_cookies.php');
+			session_settings_start();
+		}
+		else {
+			require_once(__DIR__.'/includes/session_cookies.php');
+			session_settings_logged_out();
+			};
+		}
+	else session_start();
+}
+
+// clear the global variables if register globals is on.
+if(ini_get('register_globals')) {
+	$arrayList = array_merge($_SESSION, $_GET, $_POST, $_COOKIE);
+	foreach($arrayList as $k => $v) {
+		unset($GLOBALS[$k]);
+	}
+}
+
+Header('Cache-Control: private, no-cache, must-revalidate, max_age=0, post-check=0, pre-check=0');
+header ("Pragma: no-cache"); 
+header ("Expires: 0"); 
+header("Content-Type: text/html; charset="._HEADERCHARSET);
+
+// for regular authenticated session and remember-me session cookie use
+if (session_status() === PHP_SESSION_ACTIVE) {
+	session_retime();
+	session_remember_me_retime();
 }
 
 if(empty($sitekey)) {
