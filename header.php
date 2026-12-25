@@ -63,6 +63,11 @@ if (file_exists(_BASEDIR . "config.php"))
 	include_once(_BASEDIR . "config.php");
 }
 
+if(empty($sitekey)) {
+	header("Location: install/install.php");
+	exit( );
+}
+
 // as of CVE-2026-115560, you can no longer set these settings if
 // session.upload_progress.enabled is set to 'On'
 if (session_status() === PHP_SESSION_NONE) {
@@ -105,11 +110,6 @@ header("Content-Type: text/html; charset="._HEADERCHARSET);
 if (session_status() === PHP_SESSION_ACTIVE) {
 	session_retime();
 	session_remember_me_retime();
-}
-
-if(empty($sitekey)) {
-	header("Location: install/install.php");
-	exit( );
 }
 if(isset($skin)) $globalskin = $skin; 
 $settingsresults = dbquery("SELECT * FROM ".$settingsprefix."fanfiction_settings WHERE sitekey = '".$sitekey."'");
