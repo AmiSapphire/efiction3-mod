@@ -46,7 +46,6 @@ foreach ($ef_get_values as $v) {
 		preg_match('@<[\/\!]*?[^<>]*?>@si', $v) ||
 		preg_match('@<style[^>]*?>.*?</style>@siU', $v) ||
 		preg_match('@<![\s\S]*?--[ \t\n\r]*>@', $v)) {
-		include(__DIR__.'/languages/en.php'); // no language set yet, so default to English.	
 		if(!headers_sent()) { header("HTTP/1.1 400 Bad Request"); header("Content-Type: text/plain; charset=UTF-8"); }
 		die("Possible hacking attempt: this address contains HTML, so it was refused.");
 	}
@@ -71,11 +70,7 @@ if(empty($sitekey)) {
 // as of CVE-2026-115560, you can no longer set these settings if
 // session.upload_progress.enabled is set to 'On'
 if (session_status() === PHP_SESSION_NONE) {
-	if(!defined("_BASEDIR")) define("_BASEDIR", "");
 	include(_BASEDIR.'config.php');
-	$sitekeygrab = dbquery("SELECT sitekey from ".$settingsprefix."fanfiction_settings");
-	$sitekeyarray = dbassoc($sitekeygrab);
-	$sitekey = implode("",$sitekeyarray);
 	$sessionuploadprogress = ini_get('session.upload_progress.enabled');
 	if ($sessionuploadprogress == false) {
 		if ((isset($_SESSION[$sitekey."_useruid"]) && !empty($_SESSION[$sitekey."_useruid"]) &&
@@ -111,6 +106,7 @@ if (session_status() === PHP_SESSION_ACTIVE) {
 	session_retime();
 	session_remember_me_retime();
 }
+
 if(isset($skin)) $globalskin = $skin; 
 $settingsresults = dbquery("SELECT * FROM ".$settingsprefix."fanfiction_settings WHERE sitekey = '".$sitekey."'");
 $settings = dbassoc($settingsresults);

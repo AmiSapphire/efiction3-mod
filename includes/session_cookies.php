@@ -64,9 +64,6 @@ function session_settings_logged_out() {
 function session_retime() {
 	// setup for sitekey info
 	include(_BASEDIR.'config.php');
-	$sitekeygrab = dbquery("SELECT sitekey from ".$settingsprefix."fanfiction_settings");
-	$sitekeyarray = dbassoc($sitekeygrab);
-	$sitekey = implode("",$sitekeyarray);
 
 	// shorthand for hardening remember me cookie checks
 	if(isset($_COOKIE[$sitekey."_useruid"]) && !empty($_COOKIE[$sitekey."_useruid"]) && 
@@ -114,9 +111,6 @@ function session_retime() {
 function session_remember_me_retime() {
 	// setup for sitekey info
 	include(_BASEDIR.'config.php');
-	$sitekeygrab = dbquery("SELECT sitekey from ".$settingsprefix."fanfiction_settings");
-	$sitekeyarray = dbassoc($sitekeygrab);
-	$sitekey = implode("",$sitekeyarray);
 
 	// shorthand for hardening remember me cookie checks
 	if(isset($_COOKIE[$sitekey."_useruid"]) && !empty($_COOKIE[$sitekey."_useruid"]) && 
