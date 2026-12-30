@@ -78,6 +78,11 @@ if($allowseries == 1 && !$admin) {
 	if($count == 0) accessDenied( );
 }
 
+if($seriesid && !$admin && ($action == "validate" || $action == "delete" || !empty($_GET['go']))) {
+	list($ef_owner) = dbrow(dbquery("SELECT uid FROM ".TABLEPREFIX."fanfiction_series WHERE seriesid = '$seriesid' LIMIT 1"));
+	if($ef_owner != USERUID) accessDenied( );
+}
+
 if($action == "validate") {
 	$inorder = isset($_GET['inorder']) && isNumber($_GET['inorder']) ? $_GET['inorder'] : 0;
 	$valid = dbquery("UPDATE ".TABLEPREFIX."fanfiction_inseries SET confirmed = 1 WHERE seriesid = '$seriesid' AND inorder = '$inorder' LIMIT 1");
@@ -126,7 +131,7 @@ if($add == "series" || ($action == "add" && !$add) || $action == "edit") {
 			$title = replace_naughty($title);
 			$summary = replace_naughty($summary);
 			if($action == "edit") {
-				if(!isset($_POST['seriesid']) || !isNumber($_POST['seriesid'])) accessDenied( );
+				if(!isset($_POST['seriesid']) || !is_string($_POST['seriesid']) || !isNumber($_POST['seriesid']) || $_POST['seriesid'] !== $seriesid) accessDenied( );
 				$seriesid = $_POST['seriesid'];
 				list($seriesowner) = dbrow(dbquery("SELECT uid FROM ".TABLEPREFIX."fanfiction_series WHERE seriesid = '$seriesid' LIMIT 1"));
 				if(!$admin && $seriesowner != USERUID) accessDenied( );
