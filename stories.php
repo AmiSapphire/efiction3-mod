@@ -168,9 +168,9 @@ function newstory( ) {
 	}
 	$rid = isset($_POST['rid']) ? descript($_POST['rid']) : "";
 	$rr = isset($_POST['rr']) && isNumber($_POST['rr']) ? $_POST['rr'] : 0;
-	$feat = isset($_POST['feature']) && isNumber($_POST['feature']) ? $_POST['feature'] : 0;
+	$feat = isset($admin) && isset($_POST['feature']) && isNumber($_POST['feature']) ? $_POST['feature'] : 0;
 	$complete = isset($_POST['complete']) && isNumber($_POST['complete']) ? $_POST['complete'] : 0;
-	$validated = isset($_POST['validated']) && isNumber($_POST['validated']) ? $_POST['validated'] : 0;
+	$validated = isset($admin) && isset($_POST['validated']) && isNumber($_POST['validated']) ? $_POST['validated'] : 0;
 	$chaptertitle = isset($_POST['chaptertitle']) ? descript(strip_tags($_POST['chaptertitle'], $allowed_tags)) : "";
 	$notes = isset($_POST['notes']) ? strip_tags(descript($_POST['notes']), $allowed_tags) : "";
 	$endnotes = isset($_POST['endnotes']) ? strip_tags(descript($_POST['endnotes']), $allowed_tags) : "";
@@ -247,7 +247,8 @@ function newstory( ) {
 				$inorder = 1;
 			}
 			else {
-				$inorder = $_GET['inorder'] + 1;
+				list($ef_last) = dbrow(dbquery("SELECT COALESCE(MAX(inorder), 0) FROM ".TABLEPREFIX."fanfiction_chapters WHERE sid = '".(int)$sid."'"));
+				$inorder = (int)$ef_last + 1;
 			}
 			$query2 = dbquery("INSERT INTO ".TABLEPREFIX."fanfiction_chapters (title, inorder, notes, endnotes, validated, wordcount, sid, uid, storytext) VALUES('".addslashes(($chaptertitle != "" ? $chaptertitle : $title))."', '$inorder', '".addslashes(format_story($notes))."', '".addslashes(format_story($endnotes))."', '$validated', '$wordcount', '$sid', '$uid', '".addslashes($storytext)."')");
 			if(!$admin) $output = write_message(_STORYADDED).viewstories( );
@@ -261,7 +262,8 @@ function newstory( ) {
 				$inorder = 1;
 			}
 			else {
-				$inorder = $_GET['inorder'] + 1;
+				list($ef_last) = dbrow(dbquery("SELECT COALESCE(MAX(inorder), 0) FROM ".TABLEPREFIX."fanfiction_chapters WHERE sid = '".(int)$sid."'"));
+				$inorder = (int)$ef_last + 1;
 			}
 			$insertchapter = dbquery("INSERT INTO ".TABLEPREFIX."fanfiction_chapters (title, inorder, notes, endnotes, validated, wordcount, sid, uid) VALUES('".addslashes(($chaptertitle != "" ? $chaptertitle : $title))."', '$inorder', '".addslashes(format_story($notes))."', '".addslashes(format_story($endnotes))."', '".($validated ? 1 : 0)."', '$wordcount', '$sid', '$uid')");
 			$chapid = dbinsertid( );
@@ -299,7 +301,6 @@ function newstory( ) {
 			}
 			$codequery = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_codeblocks WHERE code_type = 'addstory'");
 			while($code = dbassoc($codequery)) {
-				
 				eval($code['code_text']);
 			}
 		}
@@ -536,10 +537,14 @@ function editchapter( $chapid ) {
 				$user = dbassoc($result2);
 				$uid = $user['uid'];
 			}
-			else if(isset($_POST['uid']) && isNumber($_POST['uid'])) {
+			else if($admin && isset($_POST['uid']) && isNumber($_POST['uid'])) {
 				$uid = $_POST['uid'];
 			}
-			else $uid= USERUID;
+			else {
+				// keep the chapter with the member who wrote it (a co-author editing it doesn't take it over)
+				$ef_c = dbassoc(dbquery("SELECT uid FROM ".TABLEPREFIX."fanfiction_chapters WHERE chapid = '".(int)$chapid."' LIMIT 1"));
+				$uid = $ef_c ? $ef_c['uid'] : USERUID;
+			}
 			if($store == "mysql") {
 				dbquery("UPDATE ".TABLEPREFIX."fanfiction_chapters SET uid = '$uid', title = '".addslashes($chaptertitle)."', notes = '".addslashes($notes)."', endnotes = '".addslashes($endnotes)."', wordcount = '$wordcount', storytext = '".addslashes($storytext)."' WHERE chapid = '$chapid' LIMIT 1");
 			}
@@ -644,9 +649,9 @@ function editstory($sid) {
 		$summary = isset($_POST['summary']) ? strip_tags(descript($_POST['summary']), $allowed_tags) : "";
 		$storynotes = isset($_POST['storynotes']) ?  strip_tags(descript($_POST['storynotes']), $allowed_tags) : "";
 		$rr = isset($_POST['rr']) && isNumber($_POST['rr']) ? $_POST['rr'] : 0;
-		$feat = isset($_POST['feature']) && isNumber($_POST['feature']) ? $_POST['feature'] : 0;
+		$feat = isset($admin) && isset($_POST['feature']) && isNumber($_POST['feature']) ? $_POST['feature'] : 0;
 		$complete = isset($_POST['complete']) && isNumber($_POST['complete']) ? $_POST['complete'] : 0;
-		$validated = isset($_POST['validated']) && isNumber($_POST['validated']) ? $_POST['validated'] : 0;
+		$validated = isset($admin) && isset($_POST['validated']) && isNumber($_POST['validated']) ? $_POST['validated'] : 0;
 		$chaptertitle = isset($_POST['chaptertitle']) ? descript(strip_tags($_POST['chaptertitle'], $allowed_tags)) : "";
 		$notes = isset($_POST['notes']) ? strip_tags(descript($_POST['notes']), $allowed_tags) : "";
 		$endnotes = isset($_POST['endnotes']) ? strip_tags(descript($_POST['endnotes']), $allowed_tags) : "";
@@ -654,7 +659,7 @@ function editstory($sid) {
 		$catid = isset($_POST['catid']) ? array_filter(explode(",", $_POST['catid']), "isNumber") : array( );
 		$charid = isset($_POST['charid']) ? array_filter($_POST['charid'], "isNumber") : array( );
 		$coauthors = isset($_POST['coauthors']) ? array_filter(explode(",", $_POST['coauthors']), "isNumber") : array( );
-		if(isset($_POST['uid']) && isNumber($_POST['uid'])) $uid = $_POST['uid'];
+		if($admin && isset($_POST['uid']) && isNumber($_POST['uid'])) $uid = $_POST['uid'];
 		else $uid = USERUID;
 		$classes = array( );
 		$classquery = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_classtypes");
