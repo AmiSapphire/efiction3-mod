@@ -101,6 +101,11 @@ if($action == "remove") {
 
 else if($action == "add" || $action == "edit") {
 
+	if($action == "edit" && !$admin) {
+		list($ef_owner) = dbrow(dbquery("SELECT uid FROM ".TABLEPREFIX."fanfiction_challenges WHERE chalid = '$chalid' LIMIT 1"));
+		if(!$chalid || $ef_owner != USERUID) accessDenied( );
+	}
+
 	if(!empty($_GET['cat']) && isNumber($_GET['cat'])) $cat = $_GET["cat"];
 	else $cat = -1;
 	$catid = isset($_POST['catid']) && isNumber($_POST['catid']) ? $_POST['catid'] : "";
@@ -111,7 +116,7 @@ else if($action == "add" || $action == "edit") {
 		$summary = escapestring(replace_naughty(strip_tags(descript((isset($_POST['summary']) ? $_POST['summary'] : '')), $allowed_tags)));
 		$challenger = escapestring(strip_tags(descript((isset($_POST['challenger']) ? $_POST['challenger'] : '')), $allowed_tags));
 		if(!$challenger) $challenger = _ANONYMOUS;
-		$challengeruid = isset($_POST['challengeruid']) && isNumber($_POST['challengeruid']) ? $_POST['challengeruid'] : 0;
+		$challengeruid = isMEMBER ? USERUID : 0;
 		$catid = isset($_POST['catid']) ? array_filter(is_array($_POST['catid']) ? $_POST['catid'] : explode(",", $_POST['catid']), "isNumber") : array( );
 		$category = implode(",", $catid);
 		if(!$category) $category = -1;
@@ -196,7 +201,7 @@ else if($action == "delete") {
 		$output .= "<div id=\"pagetitle\">"._DELETECHALLENGE."</div>";
 		if(!$admin) {
 			list($uid) = dbrow(dbquery("SELECT uid FROM ".TABLEPREFIX."fanfiction_challenges WHERE chalid = '$chalid' LIMIT 1"));
-			if(USERUID != $uid) $output .=  write_error(_NOTAUTHORIZED);
+			if(USERUID != $uid) accessDenied( );
 		}	
 		if($confirmed == "no") {
 			$output .= write_message(_ACTIONCANCELLED."  <a href=\""._BASEDIR."browse.php?type=challenges\">"._BACK2PREVIOUS."</a>");
@@ -228,11 +233,20 @@ else if($action == "respond") {
 		$output .= write_error(_ERROR);
 	}
 	if(isset($_POST['submit'])) {
+		if(!$chalid) accessDenied( );
+		list($ef_exists) = dbrow(dbquery("SELECT COUNT(*) FROM ".TABLEPREFIX."fanfiction_challenges WHERE chalid = '$chalid'"));
+		if(!$ef_exists) accessDenied( );
 		$count = 0;
 		if(isset($_POST["sid"]) && is_array($_POST["sid"])) {
 			foreach($_POST["sid"] as $story) {
-				if(isNumber($story))
+				if(is_string($story) && isNumber($story))
 				{
+					$ef_row = dbassoc(dbquery("SELECT uid, challenges FROM ".TABLEPREFIX."fanfiction_stories WHERE sid = '$story' LIMIT 1"));
+					if(!$ef_row || in_array($chalid, explode(",", (string)$ef_row['challenges']))) continue;
+					if(!$admin && $ef_row['uid'] != USERUID) {
+						list($ef_co) = dbrow(dbquery("SELECT COUNT(*) FROM ".TABLEPREFIX."fanfiction_coauthors WHERE sid = '$story' AND uid = '".USERUID."'"));
+						if(!$ef_co) continue;
+					}
 					$result = dbquery("UPDATE ".TABLEPREFIX."fanfiction_stories SET challenges = CONCAT('$chalid', ',', challenges) WHERE sid = '$story'");
 					$count++;
 				}
@@ -240,8 +254,10 @@ else if($action == "respond") {
 		}
 		if(isset($_POST['seriesid']) && is_array($_POST["seriesid"])) {
 			foreach($_POST["seriesid"] as $series) {
-				if(isNumber($series))
+				if(is_string($series) && isNumber($series))
 				{
+					$ef_row = dbassoc(dbquery("SELECT uid, challenges FROM ".TABLEPREFIX."fanfiction_series WHERE seriesid = '$series' LIMIT 1"));
+					if(!$ef_row || in_array($chalid, explode(",", (string)$ef_row['challenges'])) || (!$admin && $ef_row['uid'] != USERUID)) continue;
 					$result2 = dbquery("UPDATE ".TABLEPREFIX."fanfiction_series SET challenges = CONCAT(challenges, ',' '$chalid') WHERE seriesid = '$series'");
 					$count++;
 				}
