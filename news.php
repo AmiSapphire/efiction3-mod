@@ -120,13 +120,14 @@ if($nid) {
 	}
 	if(isMEMBER) {
 		$output .= "<form method=\"POST\" enctype=\"multipart/form-data\" action=\"news.php?action=newsstory&amp;nid=$nid\">";
-		if(isset($_GET['edit']) && isNumber($_GET['edit'])) {
-			
-			$select = dbquery("SELECT * FROM ".TABLEPREFIX."fanfiction_comments WHERE cid = '".$_GET['edit']."' LIMIT 1");
-			list($cid, $nid, $uname, $comment, $time) = dbrow($select);
-			$output .= "<input type=\"hidden\" name=\"cid\" value=\"$cid\">";
+		$comment = "";
+		if(isADMIN && uLEVEL < 4 && isset($_GET['edit']) && is_string($_GET['edit']) && isNumber($_GET['edit'])) {
+			$editing = dbassoc(dbquery("SELECT cid, comment FROM ".TABLEPREFIX."fanfiction_comments WHERE cid = '".(int)$_GET['edit']."' AND nid = '$nid' LIMIT 1"));
+			if($editing) {
+				$comment = htmlspecialchars((string)$editing['comment'], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+				$output .= "<input type=\"hidden\" name=\"cid\" value=\"".(int)$editing['cid']."\">";
+			}
 		}
-		else $comment = "";
 		$output .= "<table align=\"center\"><tr><td><strong>"._PENNAME.":</strong></td><td>".USERPENNAME."<INPUT type=\"hidden\" name=\"uname\" value=\"".USERPENNAME."\"></td></tr>
 		<tr><td><b>"._COMMENTS.":</b></td><td><TEXTAREA name=\"comment\" id=\"comment\" cols=\"55\" rows=\"12\">$comment</TEXTAREA></td></tr>";
 		if($tinyMCE) 
