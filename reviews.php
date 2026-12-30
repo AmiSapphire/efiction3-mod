@@ -54,10 +54,10 @@ $item = isset($_REQUEST['item']) ? $_REQUEST['item'] : false;
 if(!isNumber($item)) unset($item);
 
 if($action == "delete") {
-	if(isADMIN && uLEVEL <= 3) $notauthor = 1;
+	$notauthor = isADMIN && uLEVEL <= 3;
 	$query = dbquery("SELECT item, chapid, type, review, rating, uid FROM ".TABLEPREFIX."fanfiction_reviews WHERE reviewid = '$reviewid' LIMIT 1");
 	list($item, $chapid, $type, $review, $rating, $reviewuid) = dbrow($query);
-	if($reviewuid == USERUID) $notauthor = 1;
+	if(isMEMBER && $reviewuid == USERUID) $notauthor = 1;
 	if($type == "SE") $query2 = "SELECT uid FROM ".TABLEPREFIX."fanfiction_series WHERE seriesid = '$item' LIMIT 1";
 	if($type == "ST") $query2 = "SELECT uid FROM ".TABLEPREFIX."fanfiction_stories WHERE sid = '$item' LIMIT 1";
 	else {
@@ -69,7 +69,7 @@ if($action == "delete") {
 	$authorquery = dbquery($query2);
 	list($author) = dbrow($authorquery);
 	if(empty($reviewid) || $reviewuid === null) accessDenied( );
-	if($author != USERUID && !$notauthor && ($revdelete < 2 || ($revdelete == 1 && $reviewuid))) accessDenied( );
+	if(!$notauthor && !(isMEMBER && $author == USERUID && ($revdelete == 2 || ($revdelete == 1 && !$reviewuid)))) accessDenied( );
 	$delete = isset($_GET['delete']) ? $_GET['delete'] : false;
 	$output .= "<div id=\"pagetitle\">"._DELETEREVIEW."</div>";
 	if($delete == "yes") {
@@ -115,7 +115,8 @@ if($action == "delete") {
 			}
 		}
 		if($review != "No Review") {
-			dbquery("UPDATE ".TABLEPREFIX."fanfiction_stats SET reviews = reviews - 1");
+			list($count) = dbrow(dbquery("SELECT COUNT(reviewid) FROM ".TABLEPREFIX."fanfiction_reviews WHERE review != 'No Review'"));
+			dbquery("UPDATE ".TABLEPREFIX."fanfiction_stats SET reviews = '$count'");
 			list($count) = dbrow(dbquery("SELECT COUNT(DISTINCT uid) FROM ".TABLEPREFIX."fanfiction_reviews WHERE review != 'No Review' AND uid != 0"));
 			dbquery("UPDATE ".TABLEPREFIX."fanfiction_stats SET reviewers = '$count'");
 		}
