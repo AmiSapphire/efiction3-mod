@@ -117,6 +117,45 @@ function escapestring($str) {
    return array_map('escapestring', $str);
 }
 
+// eFiction 4: prepared statements. Write ? where a value goes, pass the values
+// after the query. Ints and floats are sent as numbers, everything else as text.
+//   $r = dbq("SELECT title FROM ".TABLEPREFIX."fanfiction_stories WHERE sid = ? AND uid = ?", $sid, $uid);
+//   while($row = dbassoc($r)) ...
+// Returns a result like dbquery() for SELECT, true for other statements. An
+// array can be passed instead of separate values.
+function dbq($query, ...$params) {
+	global $debug, $headerSent, $dbconnect;
+	if(count($params) == 1 && is_array($params[0])) $params = array_values($params[0]);
+	if($debug && $headerSent) echo "<!-- ".htmlspecialchars($query)." -->\n";
+	$stmt = $dbconnect->prepare($query);
+	$ok = $stmt !== false;
+	if($ok && $params) {
+		$types = '';
+		foreach($params as $i => $p) {
+			if(is_int($p) || is_bool($p)) { $types .= 'i'; $params[$i] = (int)$p; }
+			else if(is_float($p)) $types .= 'd';
+			else { $types .= 's'; $params[$i] = $p === null ? null : (string)$p; }
+		}
+		$ok = $stmt->bind_param($types, ...$params);
+	}
+	if($ok) $ok = $stmt->execute();
+	if(!$ok) {
+		$err = $stmt ? "(".$stmt->errno.") ".$stmt->error : dberror();
+		error_log("eFiction dbq failed: ".$query." -- ".$err);
+		$msg = (defined("_FATALERROR") ? _FATALERROR : "Database error. ").((defined("isADMIN") ? isADMIN : false) ? "Query: ".htmlspecialchars($query)."<br />Error: ".htmlspecialchars($err) : "");
+		if(function_exists("accessDenied")) accessDenied($msg); else die($msg);
+	}
+	$res = $stmt->get_result();
+	if($res === false) { $GLOBALS['ef_dbq_affected'] = $stmt->affected_rows; $GLOBALS['ef_dbq_insertid'] = $stmt->insert_id; $stmt->close(); return true; }
+	$stmt->close();
+	return $res;
+}
+
+// One row (assoc) or null.
+function dbq_row($query, ...$params) { $r = dbq($query, ...$params); return $r instanceof mysqli_result ? $r->fetch_assoc() : null; }
+// The first column of the first row, or null.
+function dbq_value($query, ...$params) { $r = dbq($query, ...$params); if(!($r instanceof mysqli_result)) return null; $x = $r->fetch_row(); return $x ? $x[0] : null; }
+
 // End DB functions
 
 }
