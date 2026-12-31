@@ -249,7 +249,7 @@ else if(isset($_POST['submit'])) {
 		$extendcats = $_POST['newextendcats'] == 1 ? 1 : 0;
 		if(isset($_POST['newdisplaycolumns']) && isNumber($_POST['newdisplaycolumns'])) $displaycolumns = $_POST['newdisplaycolumns'];
 		if(isset($_POST['newitemsperpage']) && isNumber($_POST['newitemsperpage'])) $itemsperpage = $_POST['newitemsperpage'];
-		if(isset($_POST['newlinkstyle']) && isNumber($_POST['newlinkstyle'])) $linkstyle = $_POST['newlinkstyle'];
+		$linkstyle = isset($_POST['newlinkstyle']) && isNumber($_POST['newlinkstyle']) ? $_POST['newlinkstyle'] : 0;
 		if(isset($_POST['newlinkrange']) && isNumber($_POST['newlinkrange'])) $linkrange = $_POST['newlinkrange'];
 		$displayindex = $_POST['newstoryindex'] == 1 ? 1 : 0;
 		$displayprofile = $_POST['newdisplayprofile'] == 1 ? 1 : 0;
@@ -534,7 +534,7 @@ else if(isset($_POST['submit'])) {
 			</select> <a href='#' class='pophelp'>[?]<span>"._HELP_DISPLAYPROFILE."</span></a></td>
 		</tr>
 		<tr>
-			<td><label for='newdisplayprofile'>"._LINKSTYLE.":</label></td><td><select name='newlinkstyle'>
+			<td><label for='newlinkstyle'>"._LINKSTYLE.":</label></td><td><select name='newlinkstyle'>
 				<option value='2'".($linkstyle == 2 ? " selected" : "").">"._BOTHLINKSTYLE."</option>
 				<option value='1'".($linkstyle == 1 ? " selected" : "").">"._FIRSTLAST."</option>
 				<option value='0'".(!$linkstyle ? " selected" : "").">"._NEXTPREV."</option>
