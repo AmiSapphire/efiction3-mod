@@ -43,7 +43,7 @@ You may want this as well:
 
 session.use_strict_mode = 1
 
-Though, as of version 0.9.7, you're better off not having session upload progress disabled entirely, as the rewritten session cookie behavior will not work properly otherwise. In PHP 8.6.1 (and not 8.6.0, despite defaulting to off there), this is stated in php.ini for session.upload_progress.enabled:
+Though, as of version 0.9.7, you're better off having session upload progress disabled entirely, as the rewritten session cookie behavior will not work properly otherwise. In PHP 8.6.1 (and not 8.6.0, despite defaulting to off there), this is stated in php.ini for session.upload_progress.enabled:
 
 **When On, session INI settings cannot be changed at runtime.**
 
@@ -107,6 +107,20 @@ Even earlier installs actually never specified an SQL session but rather used th
 # Changelog
 
 
+### Changes and Fixes - Version 0.9.8
+
+- includes/mysqli_functions.php: add upstream's additional query behavior here, as series.php will be broken otherwise
+- series.php: harden permissions check on removing, reoordering, and confirming items regarding series - only the owner, admin, or moderator can touch an assigned series - from upstream
+- news.php: somewhat harden editing news comments only to admins with level 3 status and higher-ranked - from upstream
+reviews.php: fix revdelete = 2 option to have authors delete any review to their stories as it had anyone delete any review to any story when set to 2; mostly fix drifting review count issues - from upstream
+- stories.php: somewhat harden featured and validated flags - only admins should set these; co-authors now cannot take over other authors' chapters after editing them - from upstream
+- admin/featured.php: single-quote some array keys because PHP 8 will Uncaught TypeError otherwise
+- module/challenges/challenges.php: bring it close to upstream - somewhat harden challenge responses (deleting a challenge with responses was already fixed)
+- admin/settings.php: fix very old bug regarding drop-down menu not selecting Next and Previous link style option - also fix label for the link style (also a very old issue)...
+- includes/corefunctions.php: have pagination number links only show for First and Last Pages and Both page link style options - fixes very old issue with pagination number links showing up while using Next and Previous Links page link style option
+
+
+
 ### Changes and Fixes - Version 0.9.7
 
 - general cleanup - dbfunctions includes
@@ -126,11 +140,11 @@ Even earlier installs actually never specified an SQL session but rather used th
 - browse/categories.php: fix No Results message behavior (properly detect for empty parent category list), as the message showed up in subcategories (which have their own message), effectively doubling the message on those pages
 - admin/admins.php: formating fixes
 - includes/categories.php: Exclude the Edit Admin Privileges page from showing the multiple categories notice
-- admin.php: fix upstream breakage of Edit Admin Privileges - this broke category removal as admin/admins.php utilizes the catid id for category removal (category additions were perfectly fine)
+- admin.php: fix upstream breakage of Edit Admin Privileges - this broke individual category removal as admin/admins.php utilizes the catid id for individual category removal (category additions and purging all categories were perfectly fine)
 - admin/categories.php: fix very old (decades) 'array_diff' typo
-- admin/submitted.php: fix undefined array key PHP warning (an oversight) due to the fact that submitted does show 'cats' by default, but the view was empty if visited directly
+- admin/submitted.php: fix undefined array key PHP warning (a very old oversight) due to the fact that submitted does show 'cats' by default, but the view was empty if visited directly
 - admin/news.php: harden the news editor in admin panel - from upstream
-- includes/categorylist.php: array behavior in the picker's element may crash the page causing an Uncaught TypeError fix
+- includes/characterlist.php: array behavior in the picker's element may crash the page causing an Uncaught TypeError fix
 - viewuser.php: implement missing user checks for the user contact form panel without the hidden panel check - from upstream
 - header.php: an array in a request should no longer crash the page in PHP 8 for a hacking attempt fix - also fix missing BASEDIR and languages file use for it - partly from upstream, partly from original fork
 
